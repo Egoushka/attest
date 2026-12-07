@@ -61,3 +61,8 @@ updates:
       actions:
         patterns:
           - "*"
+  - package-ecosystem: docker
+    directory: /playground
+    schedule: { interval: weekly }
+    cooldown: { default-days: 6 }
+    commit-message: { prefix: build }
