@@ -1,0 +1,10 @@
+$ dotnet run samples/check.cs
+BE VAT       BE0428759497      valid
+BE VAT       BE0428759496      invalid: Invalid checksum.
+BE national  93.05.18-223.61   valid
+BE national  93051822360       invalid: Invalid checksum.
+DE VAT       DE136695976       valid
+NL VAT       NL000099998B57    valid
+FR VAT       FR68900296724     valid
+US ZIP code  90210             valid
+US ZIP code  9021              invalid: Invalid format. The code must have this format NNNNN OR  NNNNN-NNNN
