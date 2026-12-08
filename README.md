@@ -5,6 +5,8 @@
 
 > A .NET library that checks national ID, tax ID, VAT and postal codes for 87 countries, in-process, with no network call.
 
+Docs: <https://hrabovskyi.online/projects/attest/docs/>
+
 A form accepts `BE0428759496`, the invoice goes out, and the tax office rejects it three weeks later. A
 wrong check digit is cheap to catch at the door and expensive to find later. Attest lets a .NET
 app reject a malformed number before it is stored.
