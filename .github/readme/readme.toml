@@ -1,0 +1,15 @@
+# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+name = "attest"
+promise = "Check national ID, tax ID, VAT and postal codes for 87 countries in .NET, in-process with no network call, each against the rule the country publishes."
+kind = "library"
+tags = ["C# / .NET", "NuGet: Attest", "netstandard2.0 · net8.0"]
+
+[demo]
+title = "samples/check.cs against Attest 1.2.1 from nuget.org"
+cols = 72
+
+[[demo.step]]
+cmd = "dotnet run samples/check.cs"
+
+[quickstart]
+image = "mcr.microsoft.com/dotnet/sdk:10.0"

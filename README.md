@@ -1,30 +1,77 @@
-# Attest
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+  <img alt="attest: Check national ID, tax ID, VAT and postal codes for 87 countries in .NET, in-process with no network call, each against the rule the country publishes." src=".github/readme/banner-light.svg" width="100%">
+</picture>
 
-[![CI](https://github.com/Egoushka/attest/actions/workflows/ci.yml/badge.svg)](https://github.com/Egoushka/attest/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/v/Attest.svg)](https://www.nuget.org/packages/Attest)
+<p>
+  <a href="https://github.com/Egoushka/attest/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Egoushka/attest/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.nuget.org/packages/Attest"><img alt="NuGet version" src="https://img.shields.io/nuget/v/Attest?label=nuget&color=9a5b00"></a>
+  <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-5f5a51"></a>
+</p>
 
-> A .NET library that checks national ID, tax ID, VAT and postal codes for 87 countries, in-process, with no network call.
+Check national ID, tax ID, VAT and postal codes for 87 countries in .NET, in-process with no network call, each against the rule the country publishes.
 
 Docs: <https://hrabovskyi.online/projects/attest/docs/>
 
 A form accepts `BE0428759496`, the invoice goes out, and the tax office rejects it three weeks later. A
-wrong check digit is cheap to catch at the door and expensive to find later. Attest lets a .NET
-app reject a malformed number before it is stored.
+wrong check digit is cheap to catch at the door and expensive to find later. Attest lets a .NET app
+reject a malformed number before it is stored. It started as a fork of
+[CountryValidator](https://github.com/anghelvalentin/CountryValidator) by Anghel Valentin, which has had
+no release since 1.1.3; the country coverage comes from that project, and 197 defects in it have been
+fixed since, each against the rule the country publishes ([NOTICE](NOTICE), [CHANGELOG.md](CHANGELOG.md)).
 
-```csharp
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
+  <img alt="Terminal recording: samples/check.cs against Attest 1.2.1 from nuget.org" src=".github/readme/demo-light.svg">
+</picture>
+
+<sub>A real run of <a href="samples/check.cs">samples/check.cs</a>, which pulls Attest 1.2.1 from nuget.org (it needs the .NET 10 SDK): the Belgian numbers with one digit changed fail their checksum.</sub>
+
+## Quickstart
+
+You need the .NET SDK (8 or later). This makes a console app, adds the package from nuget.org and checks
+one Belgian VAT number twice, once with its last digit changed:
+
+```sh
+dotnet new console -n AttestTry && cd AttestTry
+dotnet add package Attest
+cat > Program.cs <<'CS'
 using Attest;
 
-var result = Identifiers.ValidateVat("BE0428759496");
-Console.WriteLine(result.IsValid ? "ok" : result.Detail);   // Invalid checksum.
+var validator = new CountryValidator();
+foreach (var vat in new[] { "BE0428759497", "BE0428759496" })
+{
+    ValidationResult result = validator.ValidateVAT(vat, Country.BE);
+    Console.WriteLine($"{vat}: {(result.IsValid ? "valid" : result.ErrorMessage)}");
+}
+CS
+dotnet run
 ```
 
-Install with `dotnet add package Attest`. Attest checks that a number is well formed; it cannot tell you
-the number is registered (see below).
+It prints `BE0428759497: valid` and `BE0428759496: Invalid checksum.` The
+[quickstart guide](docs/guide/quickstart.md) goes on to national IDs, countries with no rule and asking
+for any business identifier.
 
-Attest started as a fork of [CountryValidator](https://github.com/anghelvalentin/CountryValidator)
-by Anghel Valentin, which has had no release since 1.1.3. The country coverage comes from that
-project; 197 defects in it have been fixed since, each against the rule the country actually
-publishes. See [NOTICE](NOTICE) for attribution and [CHANGELOG.md](CHANGELOG.md) for the detail.
+## What it does
+
+- **Checks that a number is well formed**: the right shape for that country, carrying the check digits
+  the issuing authority publishes, for national identity numbers, personal and company tax ids, VAT
+  numbers and postal codes ([supported countries](#supported-countries)).
+- **Runs in-process.** No network call and no dependencies of its own, so it is the cheap first gate on a
+  form, an import or a batch of rows. A bad value comes back as a result with the reason, not an exception.
+- **Validates model properties** through `Attest.DataAnnotations`: `[VAT]`, `[SSN]`, `[ZipCode]`,
+  `[PersonTIN]` and `[CompanyTIN]`, each taking a `Country` ([Using Data Annotations](#using-data-annotations)).
+- **Normalises before it checks.** `93.05.18-223.61` and `93051822361` are the same Belgian number.
+
+## What it does not do
+
+- It cannot tell you a number is **registered**. A VAT number can be well formed and belong to nobody,
+  or have been deregistered last week. For EU VAT that answer only comes from the European Commission's
+  VIES service, and [vies-dotnet-api](https://github.com/zapadi/vies-dotnet) makes that call. Reject the
+  malformed ones here without a round trip, and ask VIES about the ones that survive.
+- It does not invent a check digit. Where an authority publishes no algorithm, the rule checks the
+  format only, and the gap is written down in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+- It does not repair input: a value with a bad character is rejected, not shortened into a valid one.
 
 ## Install
 
@@ -33,27 +80,15 @@ dotnet add package Attest
 dotnet add package Attest.DataAnnotations
 ```
 
-Targets `netstandard2.0` and `net8.0`. The newest minor is the supported line — fixes ship forward
-rather than being backported — and `netstandard2.0` stays until keeping it costs something.
+Targets `netstandard2.0` and `net8.0`. The newest minor is the supported line (fixes ship forward rather
+than being backported), and `netstandard2.0` stays until keeping it costs something.
 
 A verdict change is never a patch here, so a minor release can change the answer for numbers you have
 already stored. [CHANGELOG.md](CHANGELOG.md) says which, in both directions, for every release.
 
-**Coming from CountryValidator?** [MIGRATION.md](MIGRATION.md) lists every verdict that changes,
-in both directions. Read the section on numbers that used to be accepted and now are not before
-you upgrade anything that stores what it validated.
-
-## What this checks, and what it does not
-
-Attest checks that a number is **well formed**: the right shape for that country, carrying the check
-digits the issuing authority publishes. It runs in-process and makes no network call, so it is the
-cheap first gate on a form, an import or a batch of rows.
-
-It cannot tell you a number is **registered**. A VAT number can be perfectly well formed and belong
-to nobody, or have been deregistered last week. For EU VAT that answer only comes from the European
-Commission's VIES service, and [vies-dotnet-api](https://github.com/zapadi/vies-dotnet) makes that
-call. The two compose rather than compete: reject the malformed ones here without a round trip, and
-ask VIES about the ones that survive.
+**Coming from CountryValidator?** [MIGRATION.md](MIGRATION.md) lists every verdict that changes, in both
+directions. Read the section on numbers that used to be accepted and now are not before you upgrade
+anything that stores what it validated.
 
 ## What is different from upstream
 
@@ -92,7 +127,16 @@ public IActionResult ValidateSSN([Required, SSNAttribute(Country.US)] string ssn
 }
 ```
 
+### On main, not yet released
+
+`main` carries the 2.0 surface, which is not on nuget.org yet (the newest release is 1.2.1): a static
+`Identifiers` class (`Identifiers.ValidateVat`, `Identifiers.Match`, `Identifiers.For`), an
+`[Identifier("be.vat")]` attribute, international types such as IBAN, ISIN and LEI, and more countries.
+`CountryValidator` stays for the whole 2.x line, marked obsolete. [MIGRATION.md](MIGRATION.md) maps
+every 1.x call to its 2.0 one, and [docs/COVERAGE.md](docs/COVERAGE.md) lists every type with its sources.
+
 ## Supported countries
+
 |   Supported Country  | Alpha Code 2 |                        National Identification Number Name                        |                                   VAT Code                                  | Entity code                                            | Postal Code        |
 |:--------------------:|:------------:|:---------------------------------------------------------------------------------:|:---------------------------------------------------------------------------:|--------------------------------------------------------|--------------------|
 | Andorra              | AD           | NRT (Número de Registre Tributari, Andorra tax number)                            | NRT (Número de Registre Tributari, Andorra tax number)                      | NRT (Número de Registre Tributari, Andorra tax number) | :heavy_check_mark: |
@@ -183,12 +227,9 @@ public IActionResult ValidateSSN([Required, SSNAttribute(Country.US)] string ssn
 | Venezuela            | VE           | Registro de Informacion Fiscal (RIF)                                              | Registro de Informacion Fiscal (RIF)                                        | Registro de Informacion Fiscal (RIF)                   | :heavy_check_mark: |
 | South Africa         | ZA           | Social Number                                                                     | VAT Code                                                                    | VAT Code                                               | :heavy_check_mark: |
 
-
-<a href="https://buymeacoffee.com/egoushka" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" style="height: 51px !important;width: 217px !important;" ></a>
-
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rules this project runs on — every one of them exists
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules this project runs on; every one of them exists
 because a validator here was wrong for years without anyone noticing. The short version: cite a
 published source for any rule you change, compute your own test numbers rather than copying them,
 and never write a test that asserts behaviour you believe is wrong.
@@ -197,18 +238,26 @@ and never write a test that asserts behaviour you believe is wrong.
 
 [KNOWN-ISSUES.md](KNOWN-ISSUES.md) is the backlog: weaknesses found and deliberately left alone,
 each with the reason. Most are one validator and its test file, which makes them the natural place
-to start.
+to start. Conduct: [Contributor Covenant](CODE_OF_CONDUCT.md).
 
-Security reports go through [SECURITY.md](SECURITY.md). Conduct: [Contributor Covenant](CODE_OF_CONDUCT.md).
+## Help and feedback
 
-Upgrading from CountryValidator: [MIGRATION.md](MIGRATION.md).
+- **A number Attest gets wrong, a crash, or a country you need:**
+  [open an issue](https://github.com/Egoushka/attest/issues/new/choose). The forms ask for the country,
+  the input, the Attest version and the published source for the rule.
+- **A question about a country's rule or how to use it:**
+  [start a discussion](https://github.com/Egoushka/attest/discussions).
+- **A security problem:** follow [SECURITY.md](SECURITY.md), not a public issue.
 
-## License
+<a href="https://buymeacoffee.com/egoushka" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" style="height: 51px !important;width: 217px !important;" ></a>
 
-Apache License, Version 2.0 — see [LICENSE](LICENSE).
+## Special thanks
+
+[Python Stdnum](https://github.com/arthurdejong/python-stdnum).
+
+## Licence
+
+Apache License, Version 2.0: see [LICENSE](LICENSE).
 
 Copyright 2020 Anghel Valentin (original work)
 Copyright 2026 Yehor Hrabovskyi (changes)
-
-## Special thanks
-[Python Stdnum](https://github.com/arthurdejong/python-stdnum)
