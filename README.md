@@ -80,6 +80,10 @@ dotnet add package Attest
 dotnet add package Attest.DataAnnotations
 ```
 
+First run: [examples/hello/Program.cs](examples/hello/Program.cs) validates one malformed and one well-formed VAT number
+in a new console app that references `Attest`. Attest is a library with no `doctor` command; for a bug report, include
+the output of `dotnet list package | grep Attest`.
+
 Targets `netstandard2.0` and `net8.0`. The newest minor is the supported line (fixes ship forward rather
 than being backported), and `netstandard2.0` stays until keeping it costs something.
 
