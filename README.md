@@ -23,7 +23,7 @@ fixed since, each against the rule the country publishes ([NOTICE](NOTICE), [CHA
   <img alt="Terminal recording: samples/check.cs against Attest 1.2.1 from nuget.org" src=".github/readme/demo-light.svg">
 </picture>
 
-<sub>A real run of <a href="samples/check.cs">samples/check.cs</a>, which pulls Attest 1.2.1 from nuget.org (it needs the .NET 10 SDK): the same numbers with one digit changed fail their checksum.</sub>
+<sub>A real run of <a href="samples/check.cs">samples/check.cs</a>, which pulls Attest 1.2.1 from nuget.org (it needs the .NET 10 SDK): the Belgian numbers with one digit changed fail their checksum.</sub>
 
 ## Quickstart
 

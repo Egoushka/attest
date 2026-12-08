@@ -13,7 +13,6 @@ Show("DE VAT       ", "DE136695976", validator.ValidateVAT("DE136695976", Countr
 Show("NL VAT       ", "NL000099998B57", validator.ValidateVAT("NL000099998B57", Country.NL));
 Show("FR VAT       ", "FR68900296724", validator.ValidateVAT("FR68900296724", Country.FR));
 Show("US ZIP code  ", "90210", validator.ValidateZIPCode("90210", Country.US));
-Show("US ZIP code  ", "9021", validator.ValidateZIPCode("9021", Country.US));
 
 static void Show(string what, string value, ValidationResult result) =>
     Console.WriteLine($"{what}{value,-17} {(result.IsValid ? "valid" : "invalid: " + result.ErrorMessage)}");
