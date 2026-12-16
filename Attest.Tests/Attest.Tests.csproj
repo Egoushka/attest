@@ -23,6 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="public-api.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Attest\Attest.csproj" />
     <ProjectReference Include="..\Attest.DataAnnotations\Attest.DataAnnotations.csproj" />
   </ItemGroup>
