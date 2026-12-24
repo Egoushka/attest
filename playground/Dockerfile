@@ -16,7 +16,7 @@ RUN case "$TARGETARCH" in \
     esac > /tmp/rid
 RUN dotnet publish playground/Attest.Playground/Attest.Playground.csproj -c Release -r "$(cat /tmp/rid)" -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled@sha256:94c2820a626d5a8876513635b853b2321eed41db1113aeb561b17abba8541ef6 AS runtime
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled@sha256:60f122b04983d628ade272415da828786a987d929162c9e73c7e7baf6a8c2871 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish/Attest.Playground ./Attest.Playground
 ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
