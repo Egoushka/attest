@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
-  <img alt="attest: Check national ID, tax ID, VAT and postal codes for 87 countries in .NET, in-process with no network call, each against the rule the country publishes." src=".github/readme/banner-light.svg" width="100%">
+  <source media="(max-width: 600px)" srcset=".github/readme/welcome-phone.svg">
+  <img alt="Two cutaway locks. A Belgian tax number is cut like a key: 0428759497 lifts every pin to the line and the lock opens. With 6 as the last digit one pin hangs low and it stays shut: Invalid checksum. Below hang keys for Germany, the Netherlands, France and the United States: 87 countries, each with its own cut." src=".github/readme/welcome.svg" width="100%">
 </picture>
 
 <p>

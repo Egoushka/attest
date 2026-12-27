@@ -1,6 +1,7 @@
-# README system (Egoushka/ci readme-kit): the banner, the promise line and the demo are drawn from this file.
+# README system (Egoushka/ci readme-kit): the welcome picture's text, the promise line and the demo come from this file.
 name = "attest"
 promise = "Check national ID, tax ID, VAT and postal codes for 87 countries in .NET, in-process with no network call, each against the rule the country publishes."
+welcome = "Two cutaway locks. A Belgian tax number is cut like a key: 0428759497 lifts every pin to the line and the lock opens. With 6 as the last digit one pin hangs low and it stays shut: Invalid checksum. Below hang keys for Germany, the Netherlands, France and the United States: 87 countries, each with its own cut."
 kind = "library"
 tags = ["C# / .NET", "NuGet: Attest", "netstandard2.0 · net8.0"]
 
