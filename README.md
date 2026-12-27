@@ -20,12 +20,36 @@ reject a malformed number before it is stored. It started as a fork of
 no release since 1.1.3; the country coverage comes from that project, and 197 defects in it have been
 fixed since, each against the rule the country publishes ([NOTICE](NOTICE), [CHANGELOG.md](CHANGELOG.md)).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
-  <img alt="Terminal recording: samples/check.cs against Attest 1.2.1 from nuget.org" src=".github/readme/demo-light.svg">
-</picture>
+## Catch it at the door
 
-<sub>A real run of <a href="samples/check.cs">samples/check.cs</a>, which pulls Attest 1.2.1 from nuget.org (it needs the .NET 10 SDK): the Belgian numbers with one digit changed fail their checksum.</sub>
+- **Try a number now.** Paste one into the [playground](https://attest.hrabovskyi.online/): it tells you what the number is and why it fails. The same address is a free API that needs no key: `curl 'https://attest.hrabovskyi.online/v1/validate?value=BE0428759497'`.
+- **Sort a column that holds anything.** Give Attest a number and a country and it answers "company number", "national ID" or "postal code". That turns an old customer file into clean fields.
+- **Tell people why a number was refused.** A result carries a reason such as "Invalid checksum", so a form can say more than "invalid number". On a model property it is one attribute: `[VAT(Country.BE)]`.
+- **Check a million rows without asking anyone.** It runs in your process with no network call, so there is no quota, and no customer number leaves your server.
+- **Cover payments and companies too.** The 2.0 code on `main` adds IBAN, ISIN, LEI and other international numbers: 515 types, each [listed with its sources](docs/COVERAGE.md).
+
+## Sort a messy customer list
+
+[samples/clean-a-list](samples/clean-a-list) reads a [file](samples/clean-a-list/customers.csv) whose number column holds six different things. It uses the 2.0 code, so run it from a clone, with the .NET 10 SDK:
+
+```sh
+dotnet run --project samples/clean-a-list
+```
+
+```
+Bakery      BE0428759497     be.company, be.vat
+Garage      BE0428759496     looks like be.company, but a digit is wrong
+Ms Peeters  93.05.18-223.61  be.nationalid, be.taxcode
+Printer     DE136695976      de.vat
+Bike shop   FR68900296724    fr.vat
+Post box    90210            us.postalcode
+
+iban  BE68 5390 0754 7034    valid, stored as BE68539007547034
+lei   5493001KJTIIGC8Y1R12   valid, stored as 5493001KJTIIGC8Y1R12
+isin  US0378331005           valid, stored as US0378331005
+```
+
+A number can be two things at once: in Belgium a company number is also its VAT number, so Attest names both.
 
 ## Quickstart
 
@@ -51,6 +75,13 @@ dotnet run
 It prints `BE0428759497: valid` and `BE0428759496: Invalid checksum.` The
 [quickstart guide](docs/guide/quickstart.md) goes on to national IDs, countries with no rule and asking
 for any business identifier.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/demo-dark.svg">
+  <img alt="Terminal recording: samples/check.cs against Attest 1.2.1 from nuget.org" src=".github/readme/demo-light.svg">
+</picture>
+
+<sub>A real run of <a href="samples/check.cs">samples/check.cs</a>, which pulls Attest 1.2.1 from nuget.org (it needs the .NET 10 SDK): the Belgian numbers with one digit changed fail their checksum.</sub>
 
 ## What it does
 
@@ -243,6 +274,16 @@ and never write a test that asserts behaviour you believe is wrong.
 [KNOWN-ISSUES.md](KNOWN-ISSUES.md) is the backlog: weaknesses found and deliberately left alone,
 each with the reason. Most are one validator and its test file, which makes them the natural place
 to start. Conduct: [Contributor Covenant](CODE_OF_CONDUCT.md).
+
+## Where it is going
+
+| | State | Source |
+|---|---|---|
+| Checks for 87 countries, on NuGet | Works today | [Supported countries](#supported-countries) |
+| Playground and free API | Works today | [attest.hrabovskyi.online](https://attest.hrabovskyi.online/) |
+| Version 2.0: one entry point, 100 countries, international numbers, stored form and reason for each | In progress: on `main`, not on NuGet yet | [MIGRATION.md](MIGRATION.md) |
+| A published source beside every rule | In progress: 76 of 515 types still have none | [docs/COVERAGE.md](docs/COVERAGE.md) |
+| Published speed measurements | Planned | [docs/guide/status.md](docs/guide/status.md) |
 
 ## Help and feedback
 
