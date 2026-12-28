@@ -22,15 +22,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-auth=()
-if [ -n "${GH_TOKEN:-}" ]; then auth=(-H "Authorization: Bearer ${GH_TOKEN}"); fi
-
-# The newest release of any kind: /releases/latest skips prereleases, which a stranger can still install.
-release_json="$work/release.json"
-status="$(curl -sSL ${auth[@]+"${auth[@]}"} -H "Accept: application/vnd.github+json" -o "$release_json" -w '%{http_code}' \
-  "https://api.github.com/repos/${repo}/releases?per_page=1")" || fail "cannot reach the GitHub releases API"
-[ "$status" = "200" ] || fail "the GitHub releases API answered ${status} for ${repo}"
-tag="$(grep -m1 '"tag_name"' "$release_json" | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' || true)"
+# The releases feed, not the REST API: a stranger with no token shares the API's anonymous rate limit. The feed lists prereleases too.
+feed="$(curl -fsSL "https://github.com/${repo}/releases.atom")" || fail "cannot reach the releases feed of ${repo}"
+tag="$(grep -o "/${repo}/releases/tag/[^\"]*" <<<"$feed" | head -n 1 | sed 's|.*/releases/tag/||' || true)"
 [ -n "$tag" ] || fail "no published release for ${repo}; nothing to install"
 version="${tag#v}"
 echo "latest release: ${tag}"
@@ -50,6 +44,10 @@ write_nuget_config() {
 }
 
 fetch_release_assets() {
+  # Only here is the API needed (asset names); GH_TOKEN, when set, lifts its rate limit.
+  release_json="$work/release.json"
+  auth=(); if [ -n "${GH_TOKEN:-}" ]; then auth=(-H "Authorization: Bearer ${GH_TOKEN}"); fi
+  curl -fsSL ${auth[@]+"${auth[@]}"} -o "$release_json" "https://api.github.com/repos/${repo}/releases/tags/${tag}" || fail "the GitHub releases API did not answer for ${tag}"
   mkdir -p "$work/feed"
   local url count=0
   while IFS= read -r url; do
