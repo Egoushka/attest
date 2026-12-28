@@ -3,7 +3,7 @@
 # Native AOT publish on the SDK image with the AOT toolchain, run on a chiseled runtime-deps base (no shell, no package
 # manager, non-root). The Compose healthcheck runs `Attest.Playground --healthcheck`. Both bases are pinned by index
 # digest and the FROM lines stay literal so Dependabot (docker) can bump them.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble-aot@sha256:efd4da49cac81404fcf4f22656aeccc810610d32f0a2044c75f503507ac2bebd AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble-aot@sha256:216d5992f86bf6adbe3c635ccce4532d4adba091d138d318abc90ee2ad36950c AS build
 ARG TARGETARCH
 WORKDIR /src
 COPY Directory.Build.props ./
