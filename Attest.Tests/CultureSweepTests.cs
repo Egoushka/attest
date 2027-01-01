@@ -29,14 +29,10 @@ namespace Attest.Tests
 
         /// <summary>
         /// The cultures that fold 'i' to something other than 'I'. Invariant is the baseline every
-        /// other verdict is compared against.
+        /// other verdict is compared against; the Turkic cultures are absent where the runtime has
+        /// no ICU (invariant globalization mode, the devbox).
         /// </summary>
-        private static readonly CultureInfo[] Cultures =
-        {
-            CultureInfo.InvariantCulture,
-            new CultureInfo("tr-TR"),
-            new CultureInfo("az-AZ"),
-        };
+        private static readonly CultureInfo[] Cultures = TestCultures.ForSweeps;
 
         public enum Kind
         {
