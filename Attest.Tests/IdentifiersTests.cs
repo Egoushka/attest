@@ -334,12 +334,7 @@ namespace Attest.Tests
     [Collection(CultureCollection.Name)]
     public class IdentifierTypeSweepTests
     {
-        private static readonly CultureInfo[] Cultures =
-        {
-            CultureInfo.InvariantCulture,
-            new CultureInfo("tr-TR"),
-            new CultureInfo("az-AZ"),
-        };
+        private static readonly CultureInfo[] Cultures = TestCultures.ForSweeps;
 
         public static IEnumerable<object[]> HostileInputs()
         {
